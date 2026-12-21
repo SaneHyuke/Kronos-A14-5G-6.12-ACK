@@ -90,5 +90,19 @@ config CAL_IF
 	help
 	  Samsung Exynos Chip Abstraction Layer (downstream) needed for S5E8535 clocks.
 
+config PMUCAL
+	bool "Samsung Exynos PMUCAL"
+	depends on CAL_IF
+	default y
+	help
+	  PMUCAL support for Exynos SoC.
+
+config PMUCAL_CMU_INIT
+	bool "PMUCAL CMU_INIT in kernel"
+	depends on PMUCAL
+	default y
+	help
+	  Support PMUCAL_CMU_INIT for Exynos SoC.
+
 source "drivers/soc/samsung/acpm/Kconfig"
 endif
