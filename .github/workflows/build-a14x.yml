@@ -1,0 +1,81 @@
+name: Build A14 5G (s5e8535) - android16-6.12
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "master", "main" ]
+    tags: [ "v*" ]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison ccache flex git libelf-dev libssl-dev \
+            libdw-dev dwarves lld llvm clang python3 \
+            build-essential rsync curl ca-certificates
+
+      - name: Prepare build dir
+        run: |
+          echo "OUT=$GITHUB_WORKSPACE/out" >> $GITHUB_ENV
+          mkdir -p "$GITHUB_WORKSPACE/out"
+
+      - name: Configure (a14x_minimal_defconfig)
+        run: |
+          make ARCH=arm64 LLVM=1 LLVM_IAS=1 O=$OUT a14x_minimal_defconfig
+
+      - name: Disable heavy debug options (reduce RAM)
+        run: |
+          cd "$OUT"
+          # reduce RAM usage
+          scripts/config --file .config \
+            -d LTO_CLANG_THIN \
+            -d LTO_CLANG_FULL \
+            -d GENDWARFKSYMS \
+            -d DEBUG_INFO_BTF \
+            -d KCOV \
+            -d KASAN \
+            -d KMSAN \
+            -d UBSAN || true
+          cd "$GITHUB_WORKSPACE"
+          make ARCH=arm64 LLVM=1 LLVM_IAS=1 O=$OUT olddefconfig
+
+      - name: Build Image + DTBs
+        run: |
+          make ARCH=arm64 LLVM=1 LLVM_IAS=1 O=$OUT -j2 Image dtbs
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p dist
+          cp -v "$OUT/arch/arm64/boot/Image" dist/ || true
+          # s5e8535 / a14x dtbs
+          find "$OUT/arch/arm64/boot/dts" -type f \( -name "*s5e8535*.dtb" -o -name "*s5e8535*.dtbo" -o -name "*a14x*.dtbo" \) -exec cp -v {} dist/ \; || true
+          ls -lah dist
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: a14x-s5e8535-kernel
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
