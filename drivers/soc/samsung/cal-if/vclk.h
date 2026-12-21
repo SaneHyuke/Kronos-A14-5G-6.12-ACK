@@ -12,7 +12,7 @@ struct vclk_trans_ops {
 	unsigned int (*get_pll)(unsigned int id);
 };
 
-#if defined(CONFIG_CMUCAL) || defined(CONFIG_CMUCAL_MODULE)
+#if defined(CONFIG_CMUCAL) || defined(CONFIG_CMUCAL_MODULE) || IS_ENABLED(CONFIG_CAL_IF)
 #define get_vclk(_id)		cmucal_get_node(_id | VCLK_TYPE)
 #define get_clk_id(_name)	cmucal_get_id(_name)
 
