@@ -1,4 +1,5 @@
 #include <linux/module.h>
+#include <linux/platform_device.h>
 #include <soc/samsung/exynos/debug-snapshot.h>
 #include <soc/samsung/ect_parser.h>
 #include <soc/samsung/cal-if.h>
