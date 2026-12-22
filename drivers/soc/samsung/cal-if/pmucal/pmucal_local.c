@@ -3,6 +3,13 @@
 #include <soc/samsung/exynos/debug-snapshot.h>
 #include <linux/sec_debug.h>
 
+#ifndef ASL1
+#define ASL1 0
+#endif
+#ifndef pr_auto
+#define pr_auto(level, fmt, ...) pr_err(fmt, ##__VA_ARGS__)
+#endif
+
 #ifndef PWRCAL_TARGET_LINUX
 struct pmucal_pd *pmucal_blkpwr_list[PMUCAL_NUM_PDS];
 #endif
