@@ -67,8 +67,8 @@ static void fvmap_base_init(void)
 
 		fvmap_base_address = acpm_sram_base + offset;
 
-		pr_err("acpm_sram_base: 0x%x\n", acpm_sram_base);
-		pr_err("fvmap_base_address: 0x%x\n", fvmap_base_address);
+		pr_err("acpm_sram_base: %p\n", acpm_sram_base);
+		pr_err("fvmap_base_address: %p\n", fvmap_base_address);
 	}
 }
 
