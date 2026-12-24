@@ -35,6 +35,7 @@ static DEFINE_SPINLOCK(lock);
 extern bool clk_exynos_skip_hw;
 
 /* setup the essentials required to support clock lookup using ccf */
+#ifndef CONFIG_COMMON_CLK
 struct samsung_clk_provider * samsung_clk_init(struct device_node *np,
 			void __iomem *base, unsigned long nr_clks)
 {
@@ -75,6 +76,8 @@ void  samsung_clk_of_add_provider(struct device_node *np,
 }
 
 /* add a clock instance to the clock lookup table used for dt based lookup */
+#endif /* !CONFIG_COMMON_CLK */
+
 static void samsung_clk_add_lookup(struct samsung_clk_provider *ctx, struct clk *clk,
 					unsigned int id)
 {
